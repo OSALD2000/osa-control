@@ -38,6 +38,10 @@ test("demo ignores personal sources and status, including when fixtures are miss
     const demoState = JSON.parse(await readFile(join(root, ".data/demo-work-state.json"), "utf8"));
     assert.equal(demoState["codex:demo-codex"].note, "Demo only");
 
+    await saveWorkState("codex:demo-codex", "auto", "");
+    assert.deepEqual(await loadWorkStates(), {});
+    assert.equal(await readFile(stateFile, "utf8"), "{}");
+
     await rm(join(root, "demo"), { recursive: true });
     const missing = await loadDashboardData({ disableCache: true });
     assert.deepEqual(missing.sessions, []);
