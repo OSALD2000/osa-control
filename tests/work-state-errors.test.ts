@@ -13,3 +13,15 @@ test("an absent work state file loads as empty", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("saving does not overwrite malformed JSON", async () => {
+  const root = await mkdtemp(join(tmpdir(), "osa-state-"));
+  try {
+    const file = join(root, "state.json");
+    await writeFile(file, "{incomplete", "utf8");
+    await assert.rejects(saveWorkState("codex:one", "done", "", file), SyntaxError);
+    assert.equal(await readFile(file, "utf8"), "{incomplete");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
