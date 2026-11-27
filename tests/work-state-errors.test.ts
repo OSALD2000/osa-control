@@ -25,3 +25,16 @@ test("saving does not overwrite malformed JSON", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("an unknown status leaves the current file intact", async () => {
+  const root = await mkdtemp(join(tmpdir(), "osa-state-"));
+  try {
+    const file = join(root, "state.json");
+    await saveWorkState("codex:one", "open", "Follow up", file);
+    const original = await readFile(file, "utf8");
+    await assert.rejects(saveWorkState("codex:one", "unknown", "", file), /Invalid work status/);
+    assert.equal(await readFile(file, "utf8"), original);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
