@@ -38,3 +38,20 @@ test("an unknown status leaves the current file intact", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("invalid work state rows are filtered individually", async () => {
+  const root = await mkdtemp(join(tmpdir(), "osa-state-"));
+  try {
+    const file = join(root, "state.json");
+    const valid = { status: "done", note: "", updatedAt: "2026-08-19T00:00:00Z" };
+    await writeFile(file, JSON.stringify({
+      "codex:one": valid,
+      "unknown:two": valid,
+      "claude:three": { ...valid, note: 123 },
+      "claude:four": { ...valid, status: "invalid" },
+    }), "utf8");
+    assert.deepEqual(await loadWorkStates(file), { "codex:one": valid });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
