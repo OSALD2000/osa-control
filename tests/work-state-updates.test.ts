@@ -18,3 +18,16 @@ test("editing a note in automatic mode preserves an existing blocked status", as
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("an automatic note starts a new item in open status", async () => {
+  const root = await mkdtemp(join(tmpdir(), "osa-state-"));
+  try {
+    const file = join(root, "nested", "state.json");
+    await saveWorkState("claude:first", "auto", "Revisit", file);
+    const state = (await loadWorkStates(file))["claude:first"];
+    assert.equal(state.status, "open");
+    assert.equal(state.note, "Revisit");
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
