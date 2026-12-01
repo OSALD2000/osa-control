@@ -31,3 +31,17 @@ test("an automatic note starts a new item in open status", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("clearing an override preserves other sessions", async () => {
+  const root = await mkdtemp(join(tmpdir(), "osa-state-"));
+  try {
+    const file = join(root, "state.json");
+    await saveWorkState("codex:one", "done", "", file);
+    await saveWorkState("claude:two", "blocked", "Waiting", file);
+    const other = (await loadWorkStates(file))["claude:two"];
+    await saveWorkState("codex:one", "auto", "   ", file);
+    assert.deepEqual(await loadWorkStates(file), { "claude:two": other });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
