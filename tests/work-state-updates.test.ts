@@ -45,3 +45,16 @@ test("clearing an override preserves other sessions", async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("work notes are trimmed and bounded before persistence", async () => {
+  const root = await mkdtemp(join(tmpdir(), "osa-state-"));
+  try {
+    const file = join(root, "state.json");
+    const note = "x".repeat(280);
+    await saveWorkState("codex:one", "open", "  " + note + "extra  ", file);
+    const persisted = JSON.parse(await readFile(file, "utf8"));
+    assert.equal(persisted["codex:one"].note, note);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
