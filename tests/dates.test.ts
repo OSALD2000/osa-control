@@ -12,3 +12,9 @@ test("session dates use the summer Berlin offset", () => {
   assert.equal(dayKey(new Date("2026-07-15T21:59:59Z")), "2026-07-15");
   assert.equal(dayKey(new Date("2026-07-15T22:00:00Z")), "2026-07-16");
 });
+
+test("shifting across February preserves leap day", () => {
+  assert.equal(shiftDay("2028-02-28", 1), "2028-02-29");
+  assert.equal(shiftDay("2028-03-01", -1), "2028-02-29");
+  assert.equal(shiftDay("2027-02-28", 1), "2027-03-01");
+});
