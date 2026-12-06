@@ -18,3 +18,8 @@ test("shifting across February preserves leap day", () => {
   assert.equal(shiftDay("2028-03-01", -1), "2028-02-29");
   assert.equal(shiftDay("2027-02-28", 1), "2027-03-01");
 });
+
+test("calendar shifting crosses the year boundary in either direction", () => {
+  assert.equal(shiftDay("2026-12-31", 1), "2027-01-01");
+  assert.equal(shiftDay("2027-01-02", -2), "2026-12-31");
+});
